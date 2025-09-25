@@ -688,7 +688,11 @@ class KeypointControls(QWidget):
         QTimer.singleShot(10, self.silently_dock_matplotlib_canvas)
 
     def silently_dock_matplotlib_canvas(self):
-        self.viewer.window.add_dock_widget(self._matplotlib_canvas, name="Trajectory plot", area="right")
+        win = getattr(self.viewer, "window", None)
+        # Bail if window is missing OR if teardown has already removed the underlying Qt window
+        if win is None or not hasattr(win, "_qt_window") or win._qt_window is None:
+            return
+        win.add_dock_widget(self._matplotlib_canvas, name="Trajectory plot", area="right")
         self._matplotlib_canvas.hide()
 
     @cached_property
